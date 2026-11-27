@@ -9,6 +9,7 @@ import type { ConversationListQuery, SendMessageInput } from "@/features/messagi
 import { parseOptKeyword } from "@/features/messaging/schemas";
 import * as repo from "@/server/repositories/messages";
 import { sendEmail, sendSms } from "@/server/messaging/providers";
+import { isMissedCallStatus, MISSED_CALL_TEXTBACK_BODY } from "@/server/services/missed-call";
 
 export class MessagingError extends Error {
   readonly status = 400;
@@ -252,6 +253,108 @@ export async function ingestTwilioStatus(input: { messageSid: string; status: st
 
   await repo.updateMessageDeliveryByProviderId(input.messageSid, patch);
   return { ok: true };
+}
+
+/**
+ * Twilio missed-call webhook handler (system caller, no user context). When a
+ * call is missed, automatically text back via the consent-checked SMS path and
+ * thread it into the contact's conversation.
+ */
+export async function ingestMissedCall(input: {
+  subAccountId: string;
+  callSid: string;
+  from: string;
+  status: string;
+}): Promise<{ ok: boolean; duplicate?: boolean; skipped?: boolean; contactId?: string }> {
+  const sub = await repo.findSubAccountOrgId(input.subAccountId);
+  if (!sub) {
+    return { ok: false };
+  }
+
+  const record = await repo.recordWebhookEvent({
+    provider: "twilio",
+    eventType: "missed_call",
+    idempotencyKey: `twilio:missed_call:${input.callSid}`,
+    payload: { callSid: input.callSid, from: input.from, status: input.status },
+    subAccountId: input.subAccountId,
+  });
+  if (!record.created) {
+    return { ok: true, duplicate: true };
+  }
+
+  try {
+    if (!isMissedCallStatus(input.status)) {
+      if (record.id) {
+        await repo.finishWebhookEvent(record.id, "PROCESSED");
+      }
+      return { ok: true, skipped: true };
+    }
+
+    const found = await repo.findMessagingContactByPhone(input.subAccountId, input.from);
+    const created = found
+      ? null
+      : await repo.createInboundContact(input.subAccountId, {
+          firstName: "Missed call",
+          phone: input.from,
+          source: "missed_call",
+        });
+    const contact = found ?? created;
+    if (!contact) {
+      throw new Error("Failed to resolve contact for missed call.");
+    }
+
+    const consentContact: SendableContact = {
+      email: null,
+      phone: input.from,
+      emailOptOutAt: contact.emailOptOutAt,
+      smsOptOutAt: contact.smsOptOutAt,
+    };
+    assertCanSend(consentContact, "SMS");
+
+    const context: TenantContext = {
+      orgId: sub.orgId,
+      subAccountId: input.subAccountId,
+      userId: "",
+      role: "AGENT",
+    };
+    const conversation = await repo.ensureConversation(context, contact.id);
+    const message = await repo.insertMessage(context, {
+      conversationId: conversation.id,
+      contactId: contact.id,
+      channel: "SMS",
+      direction: "OUTBOUND",
+      status: "QUEUED",
+      body: MISSED_CALL_TEXTBACK_BODY,
+      senderUserId: null,
+    });
+
+    const result = await sendSms(input.from, MISSED_CALL_TEXTBACK_BODY);
+    await repo.updateMessageRow(context, message.id, {
+      status: "SENT",
+      provider: result.provider,
+      providerMessageId: result.providerMessageId,
+      sentAt: new Date(),
+    });
+    await repo.touchConversation(conversation.id, new Date(), false);
+
+    if (record.id) {
+      await repo.finishWebhookEvent(record.id, "PROCESSED");
+    }
+    return { ok: true, contactId: contact.id };
+  } catch (error) {
+    const isConsentSkip = error instanceof OptOutError || error instanceof MissingAddressError;
+    if (record.id) {
+      await repo.finishWebhookEvent(
+        record.id,
+        isConsentSkip ? "PROCESSED" : "FAILED",
+        isConsentSkip ? null : error instanceof Error ? error.message : String(error),
+      );
+    }
+    if (isConsentSkip) {
+      return { ok: true, skipped: true };
+    }
+    throw error;
+  }
 }
 
 const RESEND_STATUS_MAP: Record<string, MessageStatus> = {

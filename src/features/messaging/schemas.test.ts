@@ -5,6 +5,7 @@ import {
   sendMessageSchema,
   twilioInboundSchema,
   twilioStatusSchema,
+  twilioVoiceCallSchema,
 } from "./schemas";
 
 describe("sendMessageSchema", () => {
@@ -80,5 +81,29 @@ describe("twilio schemas", () => {
 
   it("requires MessageSid on status callbacks", () => {
     expect(twilioStatusSchema.safeParse({ MessageStatus: "delivered" }).success).toBe(false);
+  });
+});
+
+describe("twilioVoiceCallSchema", () => {
+  it("parses a missed-call voice payload", () => {
+    const parsed = twilioVoiceCallSchema.parse({
+      CallSid: "CA1234567890",
+      From: "+15551234567",
+      To: "+15559876543",
+      CallStatus: "no-answer",
+    });
+    expect(parsed.CallSid).toBe("CA1234567890");
+    expect(parsed.From).toBe("+15551234567");
+    expect(parsed.CallStatus).toBe("no-answer");
+  });
+
+  it("allows a voice payload without a status", () => {
+    const parsed = twilioVoiceCallSchema.parse({ CallSid: "CA1234567890", From: "+15551234567" });
+    expect(parsed.CallStatus).toBeUndefined();
+  });
+
+  it("requires CallSid and From", () => {
+    expect(twilioVoiceCallSchema.safeParse({ CallStatus: "completed" }).success).toBe(false);
+    expect(twilioVoiceCallSchema.safeParse({ CallSid: "CA1234567890" }).success).toBe(false);
   });
 });

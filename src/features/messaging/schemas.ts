@@ -76,3 +76,13 @@ export const twilioStatusSchema = z.object({
 });
 
 export type TwilioStatus = z.infer<typeof twilioStatusSchema>;
+
+// Twilio voice / missed-call webhook payload (call status events).
+export const twilioVoiceCallSchema = z.object({
+  CallSid: z.string().min(1),
+  From: z.string().min(1),
+  To: z.string().optional(),
+  CallStatus: z.string().optional(),
+});
+
+export type TwilioVoiceCall = z.infer<typeof twilioVoiceCallSchema>;
