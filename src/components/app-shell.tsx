@@ -65,28 +65,28 @@ export function AppShell({
   const displayName = userName.includes("@") ? userName : "Your account";
 
   return (
-    <div className="min-h-screen bg-[#e2e6ee] text-slate-900">
+    <div className="min-h-screen bg-[#060b18] text-blue-50">
       {mobileNavOpen ? (
         <button
           type="button"
           aria-label="Close navigation"
-          className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
           onClick={() => setMobileNavOpen(false)}
         />
       ) : null}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col border-r border-white/10 bg-[#0a1224] transition-transform lg:translate-x-0 ${
           mobileNavOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-[72px] items-center gap-3 border-b border-slate-100 px-6">
-          <span className="grid size-9 place-items-center rounded-xl border-4 border-white bg-brand-blue text-sm font-bold text-white">
+        <div className="flex h-[72px] items-center gap-3 border-b border-white/10 px-6">
+          <span className="grid size-9 place-items-center rounded-xl border border-cyan-400/40 bg-gradient-to-br from-blue-600 to-cyan-400 text-sm font-bold text-white shadow-[0_0_16px_rgba(34,211,238,0.4)]">
             A
           </span>
-          <span className="text-lg font-bold tracking-tight text-slate-950">Atryn</span>
+          <span className="text-lg font-bold tracking-tight text-white">Atryn</span>
           <button
             type="button"
-            className="ml-auto rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="ml-auto rounded-lg p-2 text-blue-200/60 hover:bg-white/10 lg:hidden"
             aria-label="Close navigation"
             onClick={() => setMobileNavOpen(false)}
           >
@@ -94,11 +94,11 @@ export function AppShell({
           </button>
         </div>
 
-        <div className="border-b border-slate-100 p-4">
-          <form action={switchActiveSubAccount} className="rounded-xl border border-slate-200 p-3">
+        <div className="border-b border-white/10 p-4">
+          <form action={switchActiveSubAccount} className="rounded-xl border border-white/10 bg-white/5 p-3">
             <label
               htmlFor="active-sub-account"
-              className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400"
+              className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-300/70"
             >
               Workspace
             </label>
@@ -107,7 +107,7 @@ export function AppShell({
                 id="active-sub-account"
                 name="subAccountId"
                 defaultValue={activeSubAccount.id}
-                className="min-w-0 flex-1 appearance-none bg-transparent text-sm font-semibold text-slate-800 outline-none"
+                className="min-w-0 flex-1 appearance-none bg-transparent text-sm font-semibold text-white outline-none [&>option]:bg-[#0a1224]"
               >
                 {subAccounts.map((subAccount) => (
                   <option key={subAccount.id} value={subAccount.id}>
@@ -115,13 +115,13 @@ export function AppShell({
                   </option>
                 ))}
               </select>
-              <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-slate-400" />
+              <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-cyan-300/70" />
             </div>
-            <p className="mt-1 truncate text-xs text-slate-500">{activeSubAccount.org.name}</p>
+            <p className="mt-1 truncate text-xs text-blue-200/50">{activeSubAccount.org.name}</p>
             {subAccounts.length > 1 ? (
               <button
                 type="submit"
-                className="mt-3 min-h-9 w-full rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="mt-3 min-h-9 w-full rounded-lg bg-white/10 px-3 text-xs font-semibold text-blue-100 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
               >
                 Switch workspace
               </button>
@@ -141,8 +141,8 @@ export function AppShell({
                 onClick={() => setMobileNavOpen(false)}
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
                   isActive
-                    ? "bg-brand-blue/10 text-brand-blue"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                    ? "bg-cyan-400/10 text-cyan-300 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.25)]"
+                    : "text-blue-100/70 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 <Icon size={18} aria-hidden="true" />
@@ -154,7 +154,7 @@ export function AppShell({
                 type="button"
                 disabled
                 title={`${label} will be available in a future release`}
-                className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-slate-400"
+                className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-blue-200/35"
               >
                 <Icon size={18} aria-hidden="true" />
                 <span className="flex-1">{label}</span>
@@ -164,11 +164,11 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="space-y-1 border-t border-slate-100 p-3">
+        <div className="space-y-1 border-t border-white/10 p-3">
           <button
             type="button"
             disabled
-            className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-slate-400"
+            className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-blue-200/35"
           >
             <Settings2 size={18} aria-hidden="true" />
             Settings
@@ -177,7 +177,7 @@ export function AppShell({
           <button
             type="button"
             disabled
-            className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-slate-400"
+            className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-blue-200/35"
           >
             <LifeBuoy size={18} aria-hidden="true" />
             Help center
@@ -186,37 +186,37 @@ export function AppShell({
       </aside>
 
       <div className="min-h-screen lg:pl-[264px]">
-        <header className="sticky top-0 z-20 flex h-[72px] items-center gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7">
+        <header className="sticky top-0 z-20 flex h-[72px] items-center gap-4 border-b border-white/10 bg-[#060b18]/95 px-4 backdrop-blur sm:px-7">
           <button
             type="button"
             aria-label="Open navigation"
             aria-expanded={mobileNavOpen}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-blue-100 hover:bg-white/10 lg:hidden"
             onClick={() => setMobileNavOpen(true)}
           >
             <Menu size={20} />
           </button>
           <div className="hidden min-w-0 flex-1 sm:block">
-            <p className="truncate text-sm font-semibold text-slate-800">{activeSubAccount.name}</p>
-            <p className="truncate text-xs text-slate-500">{activeSubAccount.org.name}</p>
+            <p className="truncate text-sm font-semibold text-white">{activeSubAccount.name}</p>
+            <p className="truncate text-xs text-blue-200/50">{activeSubAccount.org.name}</p>
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <div className="hidden rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400 md:block">
+            <div className="hidden rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-blue-200/40 md:block">
               Search workspace
-              <span className="ml-8 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">
+              <span className="ml-8 rounded border border-white/10 bg-white/10 px-1.5 py-0.5 text-[10px] text-blue-100/70">
                 /
               </span>
             </div>
             <div
               title={displayName}
-              className="grid size-9 place-items-center rounded-full bg-brand-blue/20 text-xs font-bold text-brand-blue"
+              className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-400 text-xs font-bold text-white shadow-[0_0_12px_rgba(34,211,238,0.35)]"
             >
               {displayName.slice(0, 1).toUpperCase()}
             </div>
             <button
               type="button"
               onClick={() => void signOut({ redirectTo: "/login" })}
-              className="min-h-10 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              className="min-h-10 rounded-lg px-3 text-sm font-medium text-blue-100/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
             >
               Sign out
             </button>

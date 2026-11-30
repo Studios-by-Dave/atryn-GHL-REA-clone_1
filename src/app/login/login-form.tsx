@@ -26,7 +26,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
 
   return (
     <form onSubmit={submit} className="flex w-full flex-col gap-4">
-      <label htmlFor="email" className="text-sm font-medium text-zinc-700">
+      <label htmlFor="email" className="text-sm font-medium text-cyan-100/90">
         Work email
       </label>
       <input
@@ -37,21 +37,21 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
         required
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        className="rounded-lg border border-cyan-400/30 bg-[#060b18]/60 px-3 py-2 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
       />
       {error ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-400">
           {error}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={sending}
-        className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60"
+        className="rounded-lg bg-gradient-to-r from-blue-600 to-cyan-400 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(34,211,238,0.35)] transition hover:from-blue-500 hover:to-cyan-300 disabled:cursor-wait disabled:opacity-60"
       >
         {sending ? "Sending link…" : "Email me a sign-in link"}
       </button>
-      <p className="text-xs leading-5 text-zinc-500">
+      <p className="text-xs leading-5 text-blue-200/50">
         We’ll send a one-time link to your email address.
       </p>
     </form>
