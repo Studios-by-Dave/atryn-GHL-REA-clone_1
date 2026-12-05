@@ -49,7 +49,7 @@ const navigation: NavigationItem[] = [
   { label: "Conversations", icon: MessageSquare, href: "conversations" },
   { label: "Opportunities", icon: Workflow, href: "pipelines" },
   { label: "Appointments", icon: CalendarDays },
-  { label: "Automation", icon: Workflow },
+  { label: "Automation", icon: Workflow, href: "workflows" },
   { label: "Reporting", icon: BarChart3 },
 ];
 

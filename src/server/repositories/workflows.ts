@@ -14,7 +14,15 @@ export async function listWorkflows(context: TenantContext) {
 export async function findWorkflow(context: TenantContext, id: string) {
   return prisma.workflow.findFirst({
     where: { id, subAccountId: context.subAccountId },
-    include: { versions: { orderBy: { version: "desc" } } },
+    include: {
+      versions: {
+        orderBy: { version: "desc" },
+        include: {
+          triggers: { orderBy: { position: "asc" } },
+          actions: { orderBy: { position: "asc" } },
+        },
+      },
+    },
   });
 }
 
